@@ -11,31 +11,37 @@ function rng(seed){
  let x=seed>>>0;if(!x)x=1;
  return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return x>>>0;};
 }
-export function windows(policy,rank,count,seed,frame){
+export function windows(policy,rank,count,seed,frame,{quota=QUOTA,phaseOffset=0,goldenSpacing='adjacent'}={}){
  must(POLICIES.slice(0,4).includes(policy)&&integer(rank,0,count-1)&&integer(count,1,64)&&
- integer(seed,1,0xffffffff)&&integer(frame,0,7),'window options');
+ integer(seed,1,0xffffffff)&&integer(frame,0,7)&&[10,15,20].includes(quota)&&
+ integer(phaseOffset,0,59)&&['adjacent','block'].includes(goldenSpacing),'window options');
  const result=new Set();
  if(policy==='synchronized'||policy==='staggered'){
-  const offset=policy==='synchronized'?0:Math.floor(rank*4/count);
-  for(let i=0;i<QUOTA;i++)result.add(i*4+offset);
+  const stride=FRAME/quota;
+  const offset=policy==='synchronized'?0:Math.floor(rank*stride/count);
+  for(let i=0;i<quota;i++)result.add(i*stride+offset);
  }else if(policy==='random'){
   const next=rng((seed^Math.imul(rank+1,0x9e3779b9)^Math.imul(frame+1,0x85ebca6b))>>>0);
   const a=Array.from({length:FRAME},(_,i)=>i);
   for(let i=a.length-1;i>0;i--){const j=next()%(i+1);[a[i],a[j]]=[a[j],a[i]];}
-  for(const v of a.slice(0,QUOTA))result.add(v);
+  for(const v of a.slice(0,quota))result.add(v);
  }else{
   // Integer approximation to the golden angle (0.381966 turns).
   // Quantization duplicates are skipped, not counted as opportunities.
-  let p=((rank+frame*count)*PHI_STEP)%PHI_MOD;
-  for(let i=0;result.size<QUOTA&&i<PHI_MOD;i++){
+  const start=(rank+frame*count)*(goldenSpacing==='block'?quota:1);
+  let p=(start*PHI_STEP)%PHI_MOD;
+  for(let i=0;result.size<quota&&i<PHI_MOD;i++){
    result.add(Math.floor(p/1000));p=(p+PHI_STEP)%PHI_MOD;
   }
  }
- must(result.size===QUOTA,'quota mismatch');
- return [...result].sort((a,b)=>a-b);
+ must(result.size===quota,'quota mismatch');
+ return [...result].map(slot=>(slot+phaseOffset)%FRAME).sort((a,b)=>a-b);
 }
-export function runPhase(domains,jobs,{policy='golden',seed=369,horizon=120}={}){
- must(POLICIES.includes(policy)&&integer(seed,1,0xffffffff)&&integer(horizon,60,480)&&horizon%FRAME===0,'options');
+export function runPhase(domains,jobs,{policy='golden',seed=369,horizon=120,quota=QUOTA,phaseOffset=0,goldenSpacing='adjacent'}={}){
+ must(POLICIES.includes(policy)&&integer(seed,1,0xffffffff)&&integer(horizon,60,480)&&horizon%FRAME===0&&[10,15,20].includes(quota)&&integer(phaseOffset,0,59)&&
+ ['adjacent','block'].includes(goldenSpacing)&&
+ (policy!=='adaptive-fibonacci'||phaseOffset===0)&&
+ (policy==='golden'||goldenSpacing==='adjacent'),'options');
  const ds=compileDomains(domains),program=compileJobs(jobs,domains);
  const leaves=ds.filter(d=>!ds.some(x=>x.parent===d.id)).map(d=>d.id);
  must(ds.length>1&&program.every(j=>leaves.includes(j.domain)),'leaf jobs only');
@@ -62,11 +68,11 @@ export function runPhase(domains,jobs,{policy='golden',seed=369,horizon=120}={})
   const slot=tick%FRAME,frame=Math.floor(tick/FRAME);
   if(slot===0)for(const [rank,id] of leaves.entries()){
    usedQuota.set(id,0);last.set(id,tick-3);
-   if(policy!=='adaptive-fibonacci')plans.set(id,new Set(windows(policy,rank,leaves.length,seed,frame)));
+   if(policy!=='adaptive-fibonacci')plans.set(id,new Set(windows(policy,rank,leaves.length,seed,frame,{quota,phaseOffset,goldenSpacing})));
   }
   const active=[];
   for(const id of leaves){
-   const left=QUOTA-usedQuota.get(id);
+   const left=quota-usedQuota.get(id);
    let on=false;
    if(policy==='adaptive-fibonacci'){
     // Causal demand only. 1/3/5/8 spacing; force remaining windows
@@ -95,7 +101,7 @@ export function runPhase(domains,jobs,{policy='golden',seed=369,horizon=120}={})
   }
   ticks.push({tick,active,activationCost:active.length,charged,uncovered:active.length-charged,
    used:ds.map(d=>d.cap-remaining[d.id]),executed});
-  if(slot===FRAME-1)must(leaves.every(id=>usedQuota.get(id)===QUOTA),'frame quota');
+  if(slot===FRAME-1)must(leaves.every(id=>usedQuota.get(id)===quota),'frame quota');
  }
  settle(horizon);
  const outstanding=program.filter(j=>status.get(j.id)==='pending').map(j=>j.id);
@@ -118,6 +124,7 @@ export function runPhase(domains,jobs,{policy='golden',seed=369,horizon=120}={})
   meanWait:completed.length?completed.reduce((s,j)=>s+j.tick-j.release,0)/completed.length:null,
   minCompletion:served.length?Math.min(...served.map(d=>d.completed/d.offered)):null,perDomain};
  const body={schema:'chronos/r1',evidence:'SIMULATED',authority:'NONE',policy,seed,horizon,program,completed,rejected,outstanding,ticks,metrics,finalState:sha(final)};
+ if(quota!==QUOTA||phaseOffset!==0||goldenSpacing!=='adjacent')body.configuration={quota,phaseOffset,goldenSpacing};
  return {...body,digest:sha(body)};
 }
 export function studyPhase(){
