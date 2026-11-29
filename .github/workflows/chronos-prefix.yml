@@ -1,0 +1,25 @@
+name: Chronos observed prefix
+on:
+  pull_request:
+    paths:
+      - 'src/chronos-*.mjs'
+      - 'tests/chronos-prefix.test.mjs'
+      - 'scripts/chronos-prefix-study.mjs'
+      - '.github/workflows/chronos-prefix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/chronos-prefix.test.mjs
+      - run: node scripts/chronos-prefix-study.mjs > chronos-prefix-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronos-prefix-results
+          path: chronos-prefix-results.json
