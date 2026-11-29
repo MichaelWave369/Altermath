@@ -1,0 +1,25 @@
+name: Chronos tessellation
+on:
+  pull_request:
+    paths:
+      - 'src/chronos-tessellation.mjs'
+      - 'tests/chronos-tessellation.test.mjs'
+      - 'scripts/chronos-tessellation-study.mjs'
+      - '.github/workflows/chronos-tessellation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/chronos-tessellation.test.mjs
+      - run: node scripts/chronos-tessellation-study.mjs > chronos-tessellation-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronos-tessellation-results
+          path: chronos-tessellation-results.json
