@@ -1,0 +1,46 @@
+name: Chronos lifecycle witness
+on:
+  pull_request:
+    paths:
+      - 'src/chronos-*.mjs'
+      - 'tests/chronos-lifecycle.test.mjs'
+      - 'scripts/chronos-r32-*'
+      - '.github/workflows/chronos-lifecycle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Altermath
+      - uses: actions/checkout@v4
+        with:
+          repository: MichaelWave369/PhiMemory9
+          ref: d897308cb0af166bda9c897eac6ed03d8958577d
+          path: PhiMemory9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: test "$(git -C PhiMemory9 rev-parse HEAD)" = "d897308cb0af166bda9c897eac6ed03d8958577d"
+      - working-directory: Altermath
+        run: |
+          node --test tests/chronos-lifecycle.test.mjs
+          node scripts/chronos-r32-study.mjs > chronos-r32-fixture.json
+      - working-directory: Altermath
+        env:
+          PYTHONPATH: ${{ github.workspace }}/PhiMemory9/src
+        run: |
+          python scripts/chronos-r32-native.py chronos-r32-fixture.json > chronos-r32-native.json
+          cat chronos-r32-native.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronos-r32-witness
+          path: |
+            Altermath/chronos-r32-fixture.json
+            Altermath/chronos-r32-native.json
