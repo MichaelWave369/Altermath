@@ -1,0 +1,210 @@
+{
+  "seed": 369,
+  "grid": 81,
+  "assertions": 7601,
+  "proofs": {
+    "row_2": {
+      "aligned_3": {
+        "mean_bytes": 803.2,
+        "min": 704,
+        "max": 1088
+      },
+      "offset_3": {
+        "mean_bytes": 807.04,
+        "min": 704,
+        "max": 1024
+      },
+      "aligned_9": {
+        "mean_bytes": 1972.16,
+        "min": 1728,
+        "max": 2240
+      },
+      "offset_9": {
+        "mean_bytes": 1987.2,
+        "min": 1696,
+        "max": 2240
+      },
+      "random_9": {
+        "mean_bytes": 2560,
+        "min": 2176,
+        "max": 2784
+      },
+      "random_81": {
+        "mean_bytes": 14377.28,
+        "min": 13632,
+        "max": 15008
+      }
+    },
+    "row_3": {
+      "aligned_3": {
+        "mean_bytes": 768,
+        "min": 768,
+        "max": 768
+      },
+      "offset_3": {
+        "mean_bytes": 977.28,
+        "min": 768,
+        "max": 1408
+      },
+      "aligned_9": {
+        "mean_bytes": 1280,
+        "min": 1280,
+        "max": 1280
+      },
+      "offset_9": {
+        "mean_bytes": 2333.44,
+        "min": 1280,
+        "max": 3200
+      },
+      "random_9": {
+        "mean_bytes": 3141.12,
+        "min": 2560,
+        "max": 3392
+      },
+      "random_81": {
+        "mean_bytes": 17740.16,
+        "min": 16640,
+        "max": 18624
+      }
+    },
+    "row_9": {
+      "aligned_3": {
+        "mean_bytes": 1792,
+        "min": 1792,
+        "max": 1792
+      },
+      "offset_3": {
+        "mean_bytes": 1976.32,
+        "min": 1792,
+        "max": 2816
+      },
+      "aligned_9": {
+        "mean_bytes": 2560,
+        "min": 2560,
+        "max": 2560
+      },
+      "offset_9": {
+        "mean_bytes": 4851.2,
+        "min": 2560,
+        "max": 5120
+      },
+      "random_9": {
+        "mean_bytes": 6003.2,
+        "min": 4864,
+        "max": 6656
+      },
+      "random_81": {
+        "mean_bytes": 32977.92,
+        "min": 30720,
+        "max": 35072
+      }
+    },
+    "pocket_2": {
+      "aligned_3": {
+        "mean_bytes": 416.32,
+        "min": 384,
+        "max": 672
+      },
+      "offset_3": {
+        "mean_bytes": 664,
+        "min": 384,
+        "max": 1152
+      },
+      "aligned_9": {
+        "mean_bytes": 416,
+        "min": 352,
+        "max": 576
+      },
+      "offset_9": {
+        "mean_bytes": 1608,
+        "min": 384,
+        "max": 2368
+      },
+      "random_9": {
+        "mean_bytes": 2542.72,
+        "min": 2048,
+        "max": 2784
+      },
+      "random_81": {
+        "mean_bytes": 14385.28,
+        "min": 13632,
+        "max": 15264
+      }
+    },
+    "pocket_3": {
+      "aligned_3": {
+        "mean_bytes": 384,
+        "min": 384,
+        "max": 384
+      },
+      "offset_3": {
+        "mean_bytes": 698.88,
+        "min": 384,
+        "max": 1216
+      },
+      "aligned_9": {
+        "mean_bytes": 256,
+        "min": 256,
+        "max": 256
+      },
+      "offset_9": {
+        "mean_bytes": 1356.8,
+        "min": 256,
+        "max": 2240
+      },
+      "random_9": {
+        "mean_bytes": 3124.48,
+        "min": 2688,
+        "max": 3392
+      },
+      "random_81": {
+        "mean_bytes": 17718.4,
+        "min": 16704,
+        "max": 18816
+      }
+    },
+    "pocket_9": {
+      "aligned_3": {
+        "mean_bytes": 768,
+        "min": 768,
+        "max": 768
+      },
+      "offset_3": {
+        "mean_bytes": 1267.2,
+        "min": 768,
+        "max": 2304
+      },
+      "aligned_9": {
+        "mean_bytes": 512,
+        "min": 512,
+        "max": 512
+      },
+      "offset_9": {
+        "mean_bytes": 2252.8,
+        "min": 512,
+        "max": 3840
+      },
+      "random_9": {
+        "mean_bytes": 5957.12,
+        "min": 4864,
+        "max": 6656
+      },
+      "random_81": {
+        "mean_bytes": 32947.2,
+        "min": 30720,
+        "max": 35584
+      }
+    }
+  },
+  "sparse": {
+    "depth": 18,
+    "logical_leaves": 150094635296999121,
+    "occupied": 1000,
+    "stored_nodes": 15550,
+    "default_hashes": 19,
+    "member_mean_hash_bytes": 743.36,
+    "absent_mean_hash_bytes": 746.56,
+    "uncompressed_hash_bytes": 4608,
+    "stale_proof_rejected": true
+  }
+}
