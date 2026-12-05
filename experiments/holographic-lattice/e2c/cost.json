@@ -1,0 +1,14 @@
+{
+  "compact_equivalent_json_bytes": 2773,
+  "pretty_e2b_fixture_bytes": 3931,
+  "raw_request_bytes_by_event": [
+    92,
+    90,
+    92,
+    90
+  ],
+  "raw_request_bytes_total": 364,
+  "raw_requests_are_not_equivalent_witnesses": true,
+  "saved_bytes": 1158,
+  "schema": "HL2C-cost-v1"
+}
