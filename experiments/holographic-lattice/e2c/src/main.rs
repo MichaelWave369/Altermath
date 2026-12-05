@@ -190,6 +190,13 @@ fn verify(input: &[u8]) -> Result<Record> {
     if input.len() > MAX_BYTES || !input.is_ascii() {
         return Err("evidence size/encoding");
     }
+    // Serde structs can also accept positional sequences. Require object-shaped
+    // records first; the typed parse below still rejects duplicate keys.
+    let shape: serde_json::Value = serde_json::from_slice(input).map_err(|_| "JSON schema")?;
+    if !shape.is_object() || !shape["genesis"].is_object()
+        || !shape["events"].as_array().is_some_and(|events| events.iter().all(|e| e.is_object())) {
+        return Err("JSON object shape");
+    }
     let evidence: Evidence = serde_json::from_slice(input).map_err(|_| "JSON schema")?;
     if evidence.schema != "HL2B" || evidence.events.len() != APPROVALS.len() {
         return Err("schema/event count");
