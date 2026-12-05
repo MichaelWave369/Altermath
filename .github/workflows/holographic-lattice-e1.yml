@@ -1,0 +1,26 @@
+name: Holographic Lattice E1 reproduction
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/holographic-lattice/**'
+      - '.github/workflows/holographic-lattice-e1.yml'
+  pull_request:
+    paths:
+      - 'experiments/holographic-lattice/**'
+      - '.github/workflows/holographic-lattice-e1.yml'
+permissions:
+  contents: read
+jobs:
+  reproduce-e1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify frozen E1 evidence and reproduce twice
+        run: python experiments/holographic-lattice/verify_e1.py
