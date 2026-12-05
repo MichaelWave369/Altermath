@@ -70,6 +70,13 @@ fn structural_mutations() {
         }
         reject(&v);
     }
+    let mut v = candidate();
+    v["genesis"] = json!([]);
+    reject(&v);
+    let mut v = candidate();
+    v["events"][0] = json!([]);
+    reject(&v);
+    reject(&json!([]));
     let mut duplicate = b"{\"schema\":\"HL2B\",".to_vec();
     duplicate.extend_from_slice(&FIXTURE[1..]);
     assert!(verify(&duplicate).is_err());
