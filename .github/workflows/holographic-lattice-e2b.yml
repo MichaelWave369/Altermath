@@ -1,0 +1,30 @@
+name: Holographic Lattice E2B
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/holographic-lattice/e2b/**'
+      - '.github/workflows/holographic-lattice-e2b.yml'
+  pull_request:
+    paths:
+      - 'experiments/holographic-lattice/e2b/**'
+      - '.github/workflows/holographic-lattice-e2b.yml'
+permissions:
+  contents: read
+jobs:
+  transition-journal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify journal, interruptions and deterministic witness
+        working-directory: experiments/holographic-lattice/e2b
+        run: |
+          python -m unittest -v test_e2b
+          python evidence.py > "$RUNNER_TEMP/hl2b.json"
+          cmp fixture.json "$RUNNER_TEMP/hl2b.json"
