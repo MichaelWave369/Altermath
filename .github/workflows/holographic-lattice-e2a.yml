@@ -1,0 +1,35 @@
+name: Holographic Lattice E2A
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/holographic-lattice/e2a/**'
+      - '.github/workflows/holographic-lattice-e2a.yml'
+  pull_request:
+    paths:
+      - 'experiments/holographic-lattice/e2a/**'
+      - '.github/workflows/holographic-lattice-e2a.yml'
+permissions:
+  contents: read
+jobs:
+  transition-witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify synthetic transition and independent fixed-fixture witness
+        working-directory: experiments/holographic-lattice/e2a
+        run: |
+          python -m unittest -v test_model
+          python model.py > "$RUNNER_TEMP/e2a.txt"
+          cmp fixture.txt "$RUNNER_TEMP/e2a.txt"
+          node verify.mjs "$RUNNER_TEMP/e2a.txt"
+          node --test verify.test.mjs
