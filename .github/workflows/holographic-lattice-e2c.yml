@@ -1,0 +1,41 @@
+name: Holographic Lattice E2C
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/holographic-lattice/e2b/**'
+      - 'experiments/holographic-lattice/e2c/**'
+      - '.github/workflows/holographic-lattice-e2c.yml'
+  pull_request:
+    paths:
+      - 'experiments/holographic-lattice/e2b/**'
+      - 'experiments/holographic-lattice/e2c/**'
+      - '.github/workflows/holographic-lattice-e2c.yml'
+permissions:
+  contents: read
+jobs:
+  rust-witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Verify independent native replay and byte costs
+        working-directory: experiments/holographic-lattice/e2c
+        run: |
+          set -o pipefail
+          cargo +1.85.1 test --locked
+          cargo +1.85.1 run --locked --quiet < ../e2b/fixture.json
+          python ../e2b/evidence.py | cargo +1.85.1 run --locked --quiet
+          if printf '{}' | cargo +1.85.1 run --locked --quiet; then
+            echo "Invalid witness accepted"
+            exit 1
+          fi
+          python measure.py > "$RUNNER_TEMP/hl2c-cost.json"
+          cmp cost.json "$RUNNER_TEMP/hl2c-cost.json"
