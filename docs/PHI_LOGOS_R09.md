@@ -22,7 +22,7 @@ node scripts/build-phi-logos-r09.mjs
 node scripts/build-phi-logos-r09.mjs --check
 node --test tests/abl-belt.test.mjs tests/phi-logos.test.mjs tests/phi-logos-abl.test.mjs tests/phi-logos-r09.test.mjs
 # Optional, using an environment with Playwright + Chromium installed:
-node scripts/test-phi-logos-r09-browser.cjs
+node scripts/phi-logos-r09-browser-smoke.cjs
 # Or set PHI_LOGOS_CHROMIUM to a known working binary.
 ```
 Open `site/public/phi-logos-lab.html` locally in a modern browser supporting Web Crypto on file URLs. No server is required. If Web Crypto or the pin check fails, rendering is held. The hash binds the embedded bytes to the committed pin; it is not a signature or a defense against modification of the complete HTML and pin together.
@@ -31,6 +31,9 @@ Open `site/public/phi-logos-lab.html` locally in a modern browser supporting Web
 - Generated HTML SHA-256 `8d4fd885557a558c043c5949331d670213d15f9473518c1a57e6ca59af7afb9b`.
 - 34 targeted Node tests passed, including six R09 tests. The harness executes the inline JS with a small simulated DOM, not a rendering engine. Playwright launch attempted; system Chromium wrapper points to absent executable. No screenshot or browser-layout claim.
 - Observed root means 67/9, 202/27, 203/27, 202/27; masks at indices 71, 0, 71 change 6→9, 3→6, 9→6. Recorded R08 PEC outcomes: 3/3 established in synthetic scope; memory 5 records, 18 events, 2 blobs. These are recorded evidence, not new native verification.
+
+## CI correction (R09)
+Both initial PR workflows ran the root `node --test`; automatic discovery selected the optional `test-phi-logos-r09-browser.cjs` and failed because Playwright is not a repository dependency. Both reported 504 passed, 1 skipped, 1 failed; all six R09 automated tests passed. The manual smoke runner is renamed `phi-logos-r09-browser-smoke.cjs` with identical contents so it is no longer auto-discovered. No assertions, workflow, package or fixture changes. Locally, bare `node --test` on the available source subset passed all 34 tests, and the builder check and smoke runner syntax check passed. Full repository CI and real-browser smoke remain separate verification gates.
 
 ## Wayne / Relay handoff
 Review the additive diff, reproduce deterministic build, independently run real desktop/mobile Chromium smoke including the held tamper case and inspect layout. Verify Pages path only after owner-authorized merge/deployment. Return screenshots and browser/version evidence. Integration into Infinite Home remains a separate authorized milestone; don't connect live Vessie or PhiMemory9. If review fails, leave draft unmerged; remove/revert only these additive files under owner approval. No release claim.
