@@ -1,0 +1,23 @@
+name: Chronomorph independent oracle
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cross-language audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          node experiments/chronomorph/oracle-export.mjs | python3 experiments/chronomorph/oracle.py
