@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ΦChronomorph | Research station</title><style>
+:root{color-scheme:dark;font:16px system-ui;background:#101923;color:#e1e9f2}body{max-width:1000px;margin:auto;padding:20px}h1{color:#e4c78e}label{display:inline-block;margin:8px}select,input{font:inherit}svg{width:100%;height:auto;background:#172535;border:1px solid #41566a;border-radius:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#b6c6d6}
+</style><h1>ΦChronomorph / R14</h1><p>Synthetic research station · Authority NONE · Constructed layouts, not physical morphology.</p><label>Load engine export <input id="file" type="file" accept=".json,application/json"></label><p id="status" role="status">Waiting for a local station export.</p><label>Depth <select id="depth"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option></select></label><label><input id="merge" type="checkbox" checked> Convergence</label><label>Layout <select id="layout"><option>cartesian</option><option>radial</option><option>jellyfish</option><option>mycelium</option></select></label><label><input id="blind" type="checkbox"> Hide relationships (Keyhole)</label><svg id="plot" viewBox="0 0 800 500" role="img" aria-label="Temporal graph projection"></svg><h2>Evidence</h2><pre id="evidence"></pre><small>Offline fixture viewer. No agent authority, network requests or live room binding.</small><script>
+'use strict';
+const $=id=>document.getElementById(id);let data=null;
+function render(){
+ $('plot').replaceChildren();$('evidence').textContent='';
+ if(!data)return;
+ const row=data.rows.find(r=>r.depth===Number($('depth').value)&&r.converge===$('merge').checked);
+ const view=row.views.find(v=>v.projection.layout===$('layout').value);
+ const points=view.projection.points;
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y),xmin=Math.min(...xs),ymin=Math.min(...ys),scale=Math.min(740/Math.max(1e-9,Math.max(...xs)-xmin),440/Math.max(1e-9,Math.max(...ys)-ymin));
+ const pos=new Map(points.map(p=>[p.id,[30+(p.x-xmin)*scale,30+(p.y-ymin)*scale]]));
+ function shape(tag,attrs){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));$('plot').append(el);}
+ if(!$('blind').checked)for(const e of row.graph.edges){const [x1,y1]=pos.get(e.from),[x2,y2]=pos.get(e.to);shape('line',{x1,y1,x2,y2,stroke:'#71b9b6','stroke-opacity':.65});}
+ for(const [cx,cy] of pos.values())shape('circle',{cx,cy,r:3,fill:'#e4c78e'});
+ $('evidence').textContent=JSON.stringify({metrics:row.metrics,descriptors:row.descriptors,assessment:view.assessment,keyhole:view.keyhole,pocketHash:row.packet.graphHash},null,2);
+}
+$('file').addEventListener('change',async()=>{try{const f=$('file').files[0];if(!f||f.size>10000000)throw Error('file bounds');const d=JSON.parse(await f.text());if(d.schema!=='chronomorph.station.v1'||d.rows.length!==10)throw Error('schema');data=d;render();$('status').textContent='Local export loaded (not authenticated).';}catch(e){data=null;render();$('status').textContent='Invalid export: '+e.message;}});
+for(const id of ['depth','merge','layout','blind'])$(id).addEventListener('change',()=>{try{render();}catch(e){data=null;render();$('status').textContent='Invalid export: '+e.message;}});
+</script></html>
