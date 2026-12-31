@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fixture,metrics} from './model.mjs';
+import {layouts,graphHash} from './projection.mjs';
+import {observe,collision,relabel,campaign} from './keyhole.mjs';
+test('constructed edge-blind collisions across layouts',()=>{for(const l of layouts)for(const d of [2,3,5,6]){const r=collision(d,l);assert.equal(r.observationEqual,true);assert.equal(r.identityEqual,false);assert.equal(r.edgeDelta,2**(d-1)-1);}});
+test('negative control: depth one has no convergence difference',()=>{const r=collision(1,'radial');assert.equal(r.identityEqual,true);assert.equal(r.edgeDelta,0);});
+test('different node counts distinguish observations',()=>assert.notEqual(observe(fixture(2),'radial'),observe(fixture(3),'radial')));
+test('relabeling is bijective and preserves every typed edge',()=>{const g=fixture(5),r=relabel(g,369),m=new Map(r.mapping);assert.equal(new Set(m.values()).size,g.nodes.length);assert.deepEqual(metrics(g),metrics(r.graph));const inv=new Map(r.mapping.map(([a,b])=>[b,a]));const recovered={schema:g.schema,nodes:r.graph.nodes.map(n=>({id:inv.get(n.id),tick:n.tick})),edges:r.graph.edges.map(e=>({from:inv.get(e.from),to:inv.get(e.to),type:e.type}))};assert.equal(graphHash(recovered),graphHash(g));assert.deepEqual(r,relabel(g,369));});
+test('campaign completeness and finite deltas',()=>{const r=campaign();assert.equal(r.collisions.length,16);assert.equal(r.relabeling.length,96);assert.ok(r.relabeling.every(x=>Number.isFinite(x.delta)));});
+test('invalid seed rejected',()=>assert.throws(()=>relabel(fixture(),0)));
