@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fixture,validate,metrics} from './model.mjs';
+test('exact branching counts at all depths',()=>{for(let d=1;d<=8;d++) assert.deepEqual(metrics(fixture(d,false)),{nodes:2**(d+1)-1,edges:2**(d+1)-2,roots:1,terminals:2**d,convergences:0});});
+test('exact convergence counts',()=>{for(let d=1;d<=8;d++){const m=metrics(fixture(d,true));assert.equal(m.convergences,2**(d-1)-1);assert.equal(m.edges,m.nodes-1+m.convergences);}});
+test('deterministic fixture',()=>assert.deepEqual(fixture(),fixture()));
+test('reject invalid depth and flag',()=>{for(const d of [0,9,1.5,NaN])assert.throws(()=>fixture(d));assert.throws(()=>fixture(2,'yes'));});
+test('reject duplicate node',()=>{const g=fixture();g.nodes.push(g.nodes[0]);assert.throws(()=>validate(g));});
+test('reject duplicate edge',()=>{const g=fixture();g.edges.push(g.edges[0]);assert.throws(()=>validate(g));});
+test('reject backwards, same-tick, missing and unknown edges',()=>{for(const e of [{from:'1:0',to:'0:0',type:'lineage'},{from:'1:0',to:'1:1',type:'causal'},{from:'missing',to:'1:0',type:'causal'},{from:'0:0',to:'1:0',type:'magic'}]){const g=fixture();g.edges.push(e);assert.throws(()=>validate(g));}});
+test('typed parallel edges do not inflate convergence',()=>{const g=fixture(1,false);g.edges.push({from:'0:0',to:'1:0',type:'causal'});assert.equal(metrics(g).convergences,0);});
+test('reject invalid schema and tick',()=>{assert.throws(()=>validate({}));const g=fixture();g.nodes[0].tick=-1;assert.throws(()=>validate(g));});
