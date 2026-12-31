@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fixture} from './model.mjs';
+import {layouts,project,assess,graphHash} from './projection.mjs';
+test('all layouts preserve identity and input',()=>{const g=fixture(6),before=JSON.stringify(g);for(const l of layouts){const p=project(g,l),m=assess(g,p);assert.equal(m.graphHash,graphHash(g));assert.equal(m.nodes,127);assert.equal(m.edges,157);assert.equal(m.reachablePairs,8001);assert.ok(m.normalizedStress>=0&&m.normalizedStress<=1);}assert.equal(JSON.stringify(g),before);});
+test('order invariance',()=>{const g=fixture(3),h={...g,nodes:[...g.nodes].reverse(),edges:[...g.edges].reverse()};assert.equal(graphHash(g),graphHash(h));assert.deepEqual(project(g,'radial'),project(h,'radial'));});
+test('topology change alters hash',()=>assert.notEqual(graphHash(fixture(3,true)),graphHash(fixture(3,false))));
+test('scale invariance',()=>{const g=fixture(3),p=project(g,'cartesian'),a=assess(g,p),b=assess(g,{...p,points:p.points.map(v=>({...v,x:v.x*3+5,y:v.y*3-2}))});assert.ok(Math.abs(a.normalizedStress-b.normalizedStress)<1e-12);assert.ok(Math.abs(a.edgeLengthCV-b.edgeLengthCV)<1e-12);});
+test('exact line oracle',()=>{const g={schema:'chronomorph.v1',nodes:[{id:'a',tick:0},{id:'b',tick:1},{id:'c',tick:2}],edges:[{from:'a',to:'b',type:'causal'},{from:'b',to:'c',type:'causal'}]};const m=assess(g,project(g,'cartesian'));assert.equal(m.normalizedStress,0);assert.equal(m.edgeLengthCV,0);});
+test('reject invalid layout, mismatched hash, nonfinite and duplicate points',()=>{const g=fixture(2),p=project(g,'radial');assert.throws(()=>project(g,'unknown'));assert.throws(()=>assess(fixture(2,false),p));assert.throws(()=>assess(g,{...p,points:p.points.map(v=>({...v,x:Infinity}))}));assert.throws(()=>assess(g,{...p,points:[...p.points,p.points[0]]}));});
+test('disconnected and collapsed controls',()=>{const g=fixture(1,false);g.edges=[];const p=project(g,'cartesian');assert.equal(assess(g,p).unreachablePairs,3);const h=fixture(1,false),q=project(h,'cartesian');const m=assess(h,{...q,points:q.points.map(v=>({...v,x:0,y:0}))});assert.equal(m.coordinateCollisions,3);assert.equal(m.normalizedStress,1);});
