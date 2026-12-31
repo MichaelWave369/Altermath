@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fixture,validate} from './model.mjs';
+import {descriptors,rewire,campaign} from './morphology.mjs';
+test('binary tree exact oracle',()=>assert.deepEqual(descriptors(fixture(3,false)),{meanTerminalAncestors:3,meanTerminalPaths:1,sharedParentPairs:7}));
+test('convergence exact depth two oracle',()=>assert.deepEqual(descriptors(fixture(2,true)),{meanTerminalAncestors:2.25,meanTerminalPaths:1.25,sharedParentPairs:5}));
+test('null preserves layer and directed degrees',()=>{const g=fixture(6),ticks=new Map(g.nodes.map(n=>[n.id,n.tick]));const signature=h=>h.nodes.map(n=>[n.id,...['from','to'].map(k=>h.edges.filter(e=>e[k]===n.id).map(e=>ticks.get(e[k==='from'?'to':'from'])).sort((a,b)=>a-b))]);for(const seed of [369,636,963]){const r=rewire(g,seed);assert.ok(validate(r.graph));assert.deepEqual(signature(r.graph),signature(g));assert.ok(r.accepted>0);assert.ok(r.edgeOverlap>=0&&r.edgeOverlap<=1);}});
+test('deterministic and nonmutating',()=>{const g=fixture(5),before=JSON.stringify(g);assert.deepEqual(rewire(g,369),rewire(g,369));assert.equal(JSON.stringify(g),before);});
+test('campaign completeness',()=>assert.equal(campaign().rows.length,18));
+test('reject invalid seed',()=>assert.throws(()=>rewire(fixture(),0)));
