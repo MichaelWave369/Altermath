@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fixture,metrics} from './model.mjs';
+import {graphHash} from './projection.mjs';
+import {pack,unpack} from './pockets.mjs';
+test('lossless roundtrip across all fixture depths',()=>{for(let d=1;d<=8;d++)for(const c of [false,true]){const g=fixture(d,c),p=pack(g),h=unpack(JSON.parse(JSON.stringify(p)));assert.equal(graphHash(h),graphHash(g));assert.deepEqual(metrics(h),metrics(g));}});
+test('canonical under array reordering',()=>{const g=fixture();assert.deepEqual(pack(g),pack({...g,nodes:[...g.nodes].reverse(),edges:[...g.edges].reverse()}));});
+test('reject tampered hash',()=>{const p=pack(fixture());p.graphHash='0'.repeat(64);assert.throws(()=>unpack(p));});
+test('reject removed cross edge',()=>{const p=pack(fixture());assert.ok(p.root.edges.length);p.root.edges.pop();assert.throws(()=>unpack(p));});
+test('reject moved cross edge even with intact graph identity',()=>{const p=pack(fixture());p.root.children[0].edges.push(p.root.edges.pop());assert.throws(()=>unpack(p));});
+test('empty graph roundtrip',()=>{const g={schema:'chronomorph.v1',nodes:[],edges:[]};assert.deepEqual(unpack(pack(g)),g);});
+test('reject invalid leaf',()=>{const p=pack(fixture());p.root.children=[];assert.throws(()=>unpack(p));});
